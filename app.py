@@ -169,7 +169,7 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError,sqlite3.IntegrityError,TypeError) as e: return self.reply(400,page('Ошибка',f'<section class="warn">{esc(e)}</section><a href="/">Вернуться</a>'))
 
 if __name__=='__main__':
-    if len(PASSWORD)<12: raise SystemExit('ADMIN_PASSWORD must contain at least 12 characters')
+    if len(PASSWORD)<6: raise SystemExit('ADMIN_PASSWORD must contain at least 6 characters')
     for x in os.getenv('FEED_ALLOWED_IPS','').split(','):
         if x.strip(): ip.ip_network(x.strip())
     init(); ThreadingHTTPServer(('0.0.0.0',int(os.getenv('PORT','80'))),Handler).serve_forever()
