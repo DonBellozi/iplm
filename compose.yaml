@@ -1,0 +1,23 @@
+services:
+  iplm:
+    build: .
+    container_name: iplm
+    restart: unless-stopped
+    ports:
+      - "8086:80"
+    environment:
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      FEED_ALLOWED_IPS: ${FEED_ALLOWED_IPS:-}
+    volumes:
+      - iplm-data:/data
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  iplm-data:
