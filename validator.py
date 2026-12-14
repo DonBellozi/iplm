@@ -15,6 +15,9 @@ def parse(value):
     return str(n), [n]
 
 
+IPV6_HOMOGLYPHS = str.maketrans("АаВСсЕе", "AaBCcEe")
+
+
 def normalize(raw):
     value = raw.strip().strip('\ufeff').strip()
     value = value.translate(str.maketrans('–—−', '---'))
@@ -22,6 +25,8 @@ def normalize(raw):
     if ':' not in value:
         value = value.replace(',', '.')
         value = re.sub(r'\s*\.\s*', '.', value)
+    else:
+        value = value.translate(IPV6_HOMOGLYPHS)
     return value
 
 
@@ -31,7 +36,7 @@ OCR = str.maketrans({**dict.fromkeys('OoОо', '0'), **dict.fromkeys('IiLlІі|'
 
 
 def inspect(raw):
-    """Return canonical value, proposed correction, error. Never guess IPv6."""
+    """Return canonical value, proposed correction, error. IPv6: normalize only unambiguous Cyrillic homoglyphs."""
     v = normalize(raw)
     try:
         return parse(v)[0], '', ''
